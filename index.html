@@ -38,16 +38,20 @@ a:hover{text-decoration-thickness:2px}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gut)}
 .skip{position:absolute;left:-999px;top:0;z-index:2;background:var(--paper);color:var(--link);padding:.75rem 1rem;min-height:44px}
 .skip:focus{left:var(--gut)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* header */
-header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:4.5rem}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:4.5rem}
 .mark{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
 .mark svg{display:block;height:2rem;width:auto}
 .mark .ink{fill:var(--ink)}
 .mark .strokes{stroke:var(--ink)}
 .mark .gleam{fill:var(--gleam)}
+nav{display:flex;white-space:nowrap}
 nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;color:var(--ink);text-decoration:none;font-weight:500}
 nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
+/* very small phones (320 px): smaller logo and link padding so the nav stays on one line */
+@media (max-width:22rem){.mark svg{height:1.75rem}nav a{padding:0 .45rem}}
 
 /* hero: the one bold moment, a horizon arc rising behind the headline */
 .hero{position:relative;padding:3.5rem 0 4.5rem;overflow:hidden}
@@ -88,13 +92,16 @@ footer p{margin:.25rem 0}
 
 @media (min-width:48rem){
   :root{--gut:2.5rem}
-  .hero{padding:6rem 0 7.5rem}
-  .hero .horizon{bottom:-30rem;width:96rem;height:46rem}
+  /* arc sits low enough that neither line runs behind the button or the lede */
+  .hero{padding:6rem 0 9rem}
+  .hero .horizon{bottom:-35rem;width:96rem;height:46rem}
   .two{display:grid;grid-template-columns:12rem 1fr;gap:2.5rem}
   .two h2{margin:.1rem 0 0}
   .services{grid-template-columns:repeat(2,1fr);column-gap:3rem;row-gap:2.25rem}
-  .work{grid-template-columns:1fr 1.1fr;align-items:center;padding:2rem}
+  .work{padding:2rem}
 }
+/* side-by-side work card only once the text column has room (QA A2) */
+@media (min-width:60rem){.work{grid-template-columns:1fr 1.1fr;align-items:center}}
 
 /* single load moment: the horizon arc draws once; static under reduced motion */
 @media (prefers-reduced-motion:no-preference){
@@ -166,6 +173,7 @@ footer p{margin:.25rem 0}
       <div>
         <p>Have a project in mind? Email us at <span class="addr" id="em">info@arcusconsultllc.com</span>.</p>
         <button type="button" id="copy" hidden>Copy email</button>
+        <span class="sr" id="copymsg" role="status"></span>
       </div>
     </div>
   </section>
@@ -179,7 +187,9 @@ footer p{margin:.25rem 0}
 </footer>
 <script>
 (function(){var b=document.getElementById('copy');if(!navigator.clipboard||!window.isSecureContext)return;b.hidden=false;
-b.addEventListener('click',function(){navigator.clipboard.writeText(document.getElementById('em').textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy email'},2000)})})})();
+var m=document.getElementById('copymsg'),t;
+function say(label,msg,ms){b.textContent=label;m.textContent=msg;clearTimeout(t);t=setTimeout(function(){b.textContent='Copy email';m.textContent=''},ms)}
+b.addEventListener('click',function(){navigator.clipboard.writeText(document.getElementById('em').textContent).then(function(){say('Copied','Email address copied',2000)},function(){say("Couldn't copy","Couldn't copy. Select the address and copy it.",5000)})})})();
 </script>
 </body>
 </html>

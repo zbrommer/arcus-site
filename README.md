@@ -3,10 +3,10 @@
 One-page site for Arcus Consulting LLC. Plain static files, no build step.
 
 ## Files
-- `index.html`: the page. CSS is inline; one small inline script shows the "Copy email" button where the clipboard API exists.
+- `index.html`: the page. CSS is inline; one small inline script shows the "Copy email" button where the clipboard API exists and announces "copied" / "couldn't copy" through a visually hidden `role=status` span (`#copymsg`).
 - `404.html`: not-found page (GitHub Pages serves it automatically).
 - Logo: the "Shelf cloud" mark (three bands cut from a circle, the bottom one gold). The header wordmark is inline SVG in `index.html` (fills via CSS classes `.ink`/`.gleam` → `var(--ink)`/`var(--gleam)`, so dark mode follows); `404.html` shows the mark alone the same way.
-- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`: icons (the shelf mark on a dark rounded square). The PNGs are drawn by `python tools/make_icons.py` (stdlib only) to match the SVG; rerun it if the icon changes.
+- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`, `favicon.ico`: icons (the shelf mark on a dark rounded square). `favicon.ico` (16/32/48 px) isn't linked; it only answers browsers' automatic /favicon.ico request so it doesn't 404. The PNGs and the ICO are drawn by `python tools/make_icons.py` (stdlib only) to match the SVG; rerun it if the icon changes.
 - `img/live-activity.png` + `.webp` (800×339, transparent rounded corners): the WI Shooting Hours iPhone Lock Screen Live Activity banner in the Work card, shown via `<picture>`. Cut from that repo's `widget-preview.yml` render `banner-legal-light.png` by `python tools/make_live_activity.py <png>` (needs Pillow). Keep each image under 150 KB.
 - `robots.txt`, `sitemap.xml`: for https://arcusconsultllc.com/. Add any new public page to the sitemap.
 - `CNAME`: custom domain for GitHub Pages.

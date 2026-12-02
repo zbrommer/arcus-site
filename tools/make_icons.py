@@ -2,7 +2,8 @@
 
 favicon.svg is the "Shelf cloud" mark: three bands cut from a circle
 (center 42,42, r 32, then shifted -2,-2) on a dark rounded square.
-Writes favicon-32.png and apple-touch-icon.png (180 px) in the site root.
+Writes favicon-32.png, apple-touch-icon.png (180 px) and favicon.ico (16/32/48 px
+PNG entries, for browsers that probe /favicon.ico) in the site root.
 Run from anywhere: python tools/make_icons.py
 """
 import struct
@@ -63,7 +64,19 @@ def png(size, raw):
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr) + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b"")
 
 
+def ico(sizes):
+    """ICO file with one PNG-compressed entry per size (supported by all current browsers)."""
+    imgs = [draw(n, True) for n in sizes]
+    out = struct.pack("<HHH", 0, 1, len(imgs))
+    offset = 6 + 16 * len(imgs)
+    for n, data in zip(sizes, imgs):
+        out += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(data), offset)
+        offset += len(data)
+    return out + b"".join(imgs)
+
+
 if __name__ == "__main__":
     (ROOT / "favicon-32.png").write_bytes(draw(32, True))
     (ROOT / "apple-touch-icon.png").write_bytes(draw(180, False))
-    print("wrote favicon-32.png, apple-touch-icon.png")
+    (ROOT / "favicon.ico").write_bytes(ico([16, 32, 48]))
+    print("wrote favicon-32.png, apple-touch-icon.png, favicon.ico")

@@ -9,6 +9,7 @@
   exactly one inline <script> (the Copy email button); 404.html none.
 - Each page has a <title>, a meta description and the CSP meta.
 - The privacy line is present, so it stays paired with these checks.
+- Favicons exist, including favicon.ico (browsers probe /favicon.ico).
 - CNAME, robots.txt and sitemap.xml point at the site's domain.
 """
 import re
@@ -154,6 +155,8 @@ def main():
         fail("index.html: mentions Android / Google Play (not live yet)")
     if "mailto:" in index or re.search(r"\btel:", index):
         fail("index.html: mailto:/tel: link (contact is plain text until the owner says otherwise)")
+    if 'id="copymsg" role="status"' not in index or "Couldn't copy" not in index:
+        fail("index.html: Copy email needs the #copymsg role=status live region and a Couldn't copy message (QA A4)")
 
     svg = (ROOT / "favicon.svg").read_text(encoding="utf-8")
     if re.search(r"(href|src)\s*=\s*[\"']?(https?:)?//", svg, re.I):
@@ -161,6 +164,13 @@ def main():
     for f in ("favicon-32.png", "apple-touch-icon.png"):
         if not (ROOT / f).is_file():
             fail(f"{f} missing (python tools/make_icons.py)")
+    ico = ROOT / "favicon.ico"
+    if ico.is_file():
+        head = ico.read_bytes()[:6]
+        if head[:4] != bytes((0, 0, 1, 0)) or head[4:6] == bytes(2):
+            fail("favicon.ico is not a valid icon file (python tools/make_icons.py)")
+    else:
+        fail("favicon.ico missing (python tools/make_icons.py); browsers probe /favicon.ico")
 
     if (ROOT / "CNAME").read_text(encoding="utf-8").strip() != "arcusconsultllc.com":
         fail("CNAME must be arcusconsultllc.com")
