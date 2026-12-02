@@ -5,7 +5,8 @@ One-page site for Arcus Consulting LLC. Plain static files, no build step.
 ## Files
 - `index.html`: the page. CSS is inline; one small inline script shows the "Copy email" button where the clipboard API exists.
 - `404.html`: not-found page (GitHub Pages serves it automatically).
-- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`: icons. The PNGs are drawn by `python tools/make_icons.py` (stdlib only) to match the SVG; rerun it if the icon changes.
+- Logo: the "Shelf cloud" mark (three bands cut from a circle, the bottom one gold). The header wordmark is inline SVG in `index.html` (fills via CSS classes `.ink`/`.gleam` → `var(--ink)`/`var(--gleam)`, so dark mode follows); `404.html` shows the mark alone the same way.
+- `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`: icons (the shelf mark on a dark rounded square). The PNGs are drawn by `python tools/make_icons.py` (stdlib only) to match the SVG; rerun it if the icon changes.
 - `img/live-activity.png` + `.webp` (800×339, transparent rounded corners): the WI Shooting Hours iPhone Lock Screen Live Activity banner in the Work card, shown via `<picture>`. Cut from that repo's `widget-preview.yml` render `banner-legal-light.png` by `python tools/make_live_activity.py <png>` (needs Pillow). Keep each image under 150 KB.
 - `robots.txt`, `sitemap.xml`: for https://arcusconsultllc.com/. Add any new public page to the sitemap.
 - `CNAME`: custom domain for GitHub Pages.
@@ -23,5 +24,5 @@ One-page site for Arcus Consulting LLC. Plain static files, no build step.
 ## Preview
 `python -m http.server 8000` in this folder, then open http://localhost:8000. Light and dark follow the system setting.
 
-## Deploy (not done yet: the owner approves the look first)
-GitHub Pages from the `main` branch root, custom domain `arcusconsultllc.com` (the `CNAME` file), "Enforce HTTPS" on. DNS: the four GitHub Pages A records on the apex and a `www` CNAME to the account's `github.io` host.
+## Deploy
+Public repo https://github.com/zbrommer/arcus-site, GitHub Pages from the `main` branch root, custom domain `arcusconsultllc.com` (the `CNAME` file), "Enforce HTTPS" on. DNS: the four GitHub Pages A records on the apex and a `www` CNAME to the account's `github.io` host.

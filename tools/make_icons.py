@@ -1,36 +1,36 @@
 """Draw the PNG favicon fallbacks (stdlib only) to match favicon.svg.
 
+favicon.svg is the "Shelf cloud" mark: three bands cut from a circle
+(center 42,42, r 32, then shifted -2,-2) on a dark rounded square.
 Writes favicon-32.png and apple-touch-icon.png (180 px) in the site root.
 Run from anywhere: python tools/make_icons.py
 """
-import math
 import struct
 import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 INK = (0x1B, 0x24, 0x30)
+CLOUD = (0xE6, 0xEB, 0xF0)
 GLEAM = (0xE3, 0xA4, 0x40)
-DOT = (0xE6, 0xEB, 0xF0)
+SIZE = 48  # design space of favicon.svg
+CX = CY = 42 - 2  # circle center after translate(-2 -2)
+R = 32
+BANDS = [(10 - 2, 21 - 2, CLOUD), (26 - 2, 33 - 2, CLOUD), (37 - 2, 42 - 2, GLEAM)]
 SS = 4  # supersamples per axis
 
 
 def sample(x, y, rounded):
-    """Color and alpha at (x, y) in the 32-unit design space of favicon.svg."""
-    # rounded square, rx 7 (apple-touch-icon is square: iOS rounds it itself)
-    if rounded:
-        cx = min(max(x, 7), 25)
-        cy = min(max(y, 7), 25)
-        if (x - cx) ** 2 + (y - cy) ** 2 > 49:
+    """Color at (x, y) in the 48-unit design space, or None if transparent."""
+    if rounded:  # rx 10 (apple-touch-icon is square: iOS rounds it itself)
+        cx = min(max(x, 10), SIZE - 10)
+        cy = min(max(y, 10), SIZE - 10)
+        if (x - cx) ** 2 + (y - cy) ** 2 > 100:
             return None
-    if (x - 16) ** 2 + (y - 22) ** 2 <= 2.6 ** 2:
-        return DOT
-    # upper half circle, center (16, 22), r 10, stroke 3, round caps
-    d = math.hypot(x - 16, y - 22)
-    if y <= 22 and abs(d - 10) <= 1.5:
-        return GLEAM
-    if min(math.hypot(x - 6, y - 22), math.hypot(x - 26, y - 22)) <= 1.5:
-        return GLEAM
+    if x <= CX and (x - CX) ** 2 + (y - CY) ** 2 <= R * R:
+        for top, bottom, color in BANDS:
+            if top <= y <= bottom:
+                return color
     return INK
 
 
@@ -42,8 +42,8 @@ def draw(size, rounded):
             r = g = b = a = 0
             for sy in range(SS):
                 for sx in range(SS):
-                    x = (px + (sx + 0.5) / SS) * 32 / size
-                    y = (py + (sy + 0.5) / SS) * 32 / size
+                    x = (px + (sx + 0.5) / SS) * SIZE / size
+                    y = (py + (sy + 0.5) / SS) * SIZE / size
                     c = sample(x, y, rounded)
                     if c:
                         r += c[0]; g += c[1]; b += c[2]; a += 1

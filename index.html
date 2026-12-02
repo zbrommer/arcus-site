@@ -42,9 +42,10 @@ a:hover{text-decoration-thickness:2px}
 /* header */
 header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:4.5rem}
 .mark{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none}
-.mark svg{display:block;height:2.1rem;width:auto}
-.mark .word{font:600 1.6rem/1 var(--serif);letter-spacing:.01em;fill:var(--ink)}
-.mark .arc{stroke:var(--gleam)}
+.mark svg{display:block;height:2rem;width:auto}
+.mark .ink{fill:var(--ink)}
+.mark .strokes{stroke:var(--ink)}
+.mark .gleam{fill:var(--gleam)}
 nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 .6rem;color:var(--ink);text-decoration:none;font-weight:500}
 nav a:hover{text-decoration:underline;text-decoration-thickness:2px}
 
@@ -107,10 +108,7 @@ footer p{margin:.25rem 0}
 <header>
   <div class="wrap">
     <a class="mark" href="/" aria-label="Arcus Consulting, home">
-      <svg viewBox="0 0 116 40" aria-hidden="true">
-        <path class="arc" d="M4 15 Q58 -6 112 15" fill="none" stroke-width="2.5" stroke-linecap="round"/>
-        <text class="word" x="4" y="36">Arcus</text>
-      </svg>
+      <svg viewBox="0 0 164 36" aria-hidden="true"><g transform="translate(-8 -8)"><path class="ink" d="M44 8A36 36 0 0 0 15.5 22H44ZM44 26H12.82A36 36 0 0 0 9.14 35H44Z"/><path class="gleam" d="M44 39H8.35A36 36 0 0 0 8 44H44Z"/></g><g transform="translate(48 12) scale(0.6)"><path class="ink" fill-rule="evenodd" d="M0 40L11 0H19L30 40ZM15 8L19.68 25H10.33ZM8.68 31H21.33L23.8 40H6.2Z"/><g class="strokes" fill="none" stroke-width="6"><path transform="translate(42)" d="M3 40V3H13A8.5 8.5 0 0 1 13 20H3"/><path transform="translate(81)" d="M32.02 7.98A17 17 0 1 0 32.02 32.02"/><path transform="translate(125)" d="M3 0V25A12 12 0 0 0 27 25V0"/><path transform="translate(167)" d="M21.66 7.25A10 8.5 0 1 0 13 20A10 8.5 0 1 1 4.34 32.75"/></g><path class="ink" transform="translate(42)" d="M10.7 20H17.3L26.8 40H20.2Z"/></g></svg>
     </a>
     <nav aria-label="Sections"><a href="#work">Work</a><a href="#contact">Contact</a></nav>
   </div>
