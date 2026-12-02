@@ -6,18 +6,19 @@ One-page site for Arcus Consulting LLC. Plain static files, no build step.
 - `index.html`: the page. CSS is inline; one small inline script shows the "Copy email" button where the clipboard API exists.
 - `404.html`: not-found page (GitHub Pages serves it automatically).
 - `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`: icons. The PNGs are drawn by `python tools/make_icons.py` (stdlib only) to match the SVG; rerun it if the icon changes.
+- `img/live-activity.png` + `.webp` (800×339, transparent rounded corners): the WI Shooting Hours iPhone Lock Screen Live Activity banner in the Work card, shown via `<picture>`. Cut from that repo's `widget-preview.yml` render `banner-legal-light.png` by `python tools/make_live_activity.py <png>` (needs Pillow). Keep each image under 150 KB.
 - `robots.txt`, `sitemap.xml`: for https://arcusconsultllc.com/. Add any new public page to the sitemap.
 - `CNAME`: custom domain for GitHub Pages.
 - `check.py`: run `python check.py` before every commit (stdlib only).
 
 ## Rules
-- No outside requests of any kind: no analytics, cookies, storage, web fonts, CDNs, embeds, images from other sites or forms. Fonts are system stacks. A strict Content-Security-Policy meta tag enforces this in the browser.
+- No outside requests of any kind: no analytics, cookies, storage, web fonts, CDNs, embeds, images from other sites or forms. Images are self-hosted files in `img/` only. Fonts are system stacks. A strict Content-Security-Policy meta tag enforces this in the browser.
 - The only links out are plain `<a>` links to https://wishootinghours.com and its App Store page.
 - The footer says "This site uses no cookies and no tracking." Keep it true: if anything above changes, remove that line.
 - Contact is the email address as plain text. No phone, street address, form or personal name.
 - Don't mention Android or Google Play until the Play app is live.
 
-`check.py` fails on any `http(s)://` in a `src`, `href`, `url(` or `@import` other than those two links (and the page's own canonical URL), on any form, iframe, embed, image or external script, on more than the one allowed inline script, and on a missing title, meta description, CSP or privacy line.
+`check.py` fails on any `http(s)://` in a `src`, `href`, `url(` or `@import` other than those two links (and the page's own canonical URL), on any form, iframe, embed or external script, on any image that isn't a `/img/` file on this site (or lacks alt, width, height and `loading="lazy"`, or is over 150 KB), on more than the one allowed inline script, and on a missing title, meta description, CSP or privacy line.
 
 ## Preview
 `python -m http.server 8000` in this folder, then open http://localhost:8000. Light and dark follow the system setting.

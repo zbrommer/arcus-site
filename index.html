@@ -72,10 +72,10 @@ h2{font:600 1.75rem/1.2 var(--serif);margin:0 0 1.75rem}
 .links{display:flex;flex-wrap:wrap;gap:.75rem}
 .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 1.1rem;border:1.5px solid var(--link);border-radius:999px;font-weight:600;text-decoration:none}
 .links a:hover{background:var(--link);color:var(--paper)}
-/* a nod to the product: its own legal-light strip, in its own colors (spruce on blaze, 5.5:1) */
-.strip{border-radius:12px;background:#FF5F00;color:#13201B;padding:1rem 1.1rem;font:600 1rem/1.35 var(--sans);align-self:start}
-.strip .big{display:block;font-size:1.35rem}
-.strip .sub{display:block;font-weight:500}
+/* the product's iPhone Lock Screen Live Activity (CI preview render, transparent rounded corners) */
+.shot{display:block;margin:0;align-self:center}
+.shot img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 22px rgb(27 36 48 / .2))}
+@media (prefers-color-scheme:dark){.shot img{filter:drop-shadow(0 10px 22px rgb(0 0 0 / .45))}}
 
 .contact p{margin:0 0 1rem;max-width:52ch}
 .addr{font:600 clamp(1.25rem,5vw,1.6rem)/1.3 var(--serif);color:var(--ink);user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
@@ -92,7 +92,7 @@ footer p{margin:.25rem 0}
   .two{display:grid;grid-template-columns:12rem 1fr;gap:2.5rem}
   .two h2{margin:.1rem 0 0}
   .services{grid-template-columns:repeat(2,1fr);column-gap:3rem;row-gap:2.25rem}
-  .work{grid-template-columns:1fr 16rem;padding:2rem}
+  .work{grid-template-columns:1fr 1.1fr;align-items:center;padding:2rem}
 }
 
 /* single load moment: the horizon arc draws once; static under reduced motion */
@@ -154,7 +154,10 @@ footer p{margin:.25rem 0}
             <a href="https://apps.apple.com/app/id6839327754">iPhone app</a>
           </div>
         </div>
-        <div class="strip" aria-hidden="true"><span class="big">Legal · 1 h 45 m left</span><span class="sub">Closes at 4:44 PM</span></div>
+        <picture class="shot">
+          <source srcset="/img/live-activity.webp" type="image/webp">
+          <img src="/img/live-activity.png" width="800" height="339" loading="lazy" decoding="async" alt="WI Shooting Hours Lock Screen countdown: legal now, ends in 6:26:03, end of shooting 4:41 PM, Eau Claire, Zone E">
+        </picture>
       </article>
     </div>
   </section>

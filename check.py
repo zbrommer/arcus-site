@@ -2,6 +2,9 @@
 
 - No outside requests: every http(s):// in a src, href, url( or @import must be
   an allowed outbound <a> link (or the page's own canonical URL).
+- Images only from this site's img/ folder: <img>/<source> src/srcset must be
+  /img/... files that exist (each under 150 KB); <img> needs alt, width,
+  height and loading="lazy". No other image sources.
 - No forms, iframes, embeds, objects or external scripts. index.html may have
   exactly one inline <script> (the Copy email button); 404.html none.
 - Each page has a <title>, a meta description and the CSP meta.
@@ -39,6 +42,44 @@ def attr(tag, name):
     return v[1:-1] if v[:1] in "\"'" else v
 
 
+IMG_MAX = 150 * 1024
+
+
+def local_img(name, url):
+    # only /img/<file> on this site; no scheme, no //, no ..
+    if not re.fullmatch(r"/img/[\w.-]+\.(png|webp|jpg|jpeg|avif|svg)", url or "") or ".." in url:
+        fail(f"{name}: image not from /img/: {url!r}")
+        return
+    f = ROOT / url.lstrip("/")
+    if not f.is_file():
+        fail(f"{name}: image file missing: {url}")
+    elif f.stat().st_size > IMG_MAX:
+        fail(f"{name}: {url} is {f.stat().st_size // 1024} KB, keep it under {IMG_MAX // 1024} KB")
+
+
+def check_images(name, html):
+    for t in tags(html, "img"):
+        local_img(name, attr(t, "src"))
+        if attr(t, "srcset") is not None:
+            for part in attr(t, "srcset").split(","):
+                local_img(name, part.split()[0] if part.split() else "")
+        if not (attr(t, "alt") or "").strip():
+            fail(f"{name}: <img> needs alt text")
+        for a in ("width", "height"):
+            if not (attr(t, a) or "").isdigit():
+                fail(f"{name}: <img> needs a numeric {a}")
+        if attr(t, "loading") != "lazy":
+            fail(f"{name}: <img> needs loading=\"lazy\"")
+    for t in tags(html, "source"):
+        if attr(t, "src") is not None:
+            fail(f"{name}: <source src> (audio/video) not allowed")
+        for part in (attr(t, "srcset") or "").split(","):
+            local_img(name, part.split()[0] if part.split() else "")
+    for m in re.finditer(r"(?:url\(|image-set\()\s*[\"']?([^\"')\s]+)", html, re.I):
+        if not m.group(1).startswith("data:"):
+            local_img(name, m.group(1))
+
+
 def check_page(path):
     name = path.name
     html = path.read_text(encoding="utf-8")
@@ -60,12 +101,14 @@ def check_page(path):
     for m in re.finditer(r"\b(srcset|poster|data|action|formaction|xlink:href|ping)\s*=\s*[\"']?\s*(https?:)?//", html, re.I):
         fail(f"{name}: external {m.group(1)}")
 
-    for el in ("form", "iframe", "embed", "object", "frame", "img", "video", "audio", "input"):
+    for el in ("form", "iframe", "embed", "object", "frame", "video", "audio", "input"):
         if tags(html, el):
             fail(f"{name}: <{el}> not allowed")
     if tags(html, "link") and any((attr(t, "rel") or "").lower() in ("stylesheet", "preconnect", "dns-prefetch", "preload", "prefetch", "modulepreload")
                                   for t in tags(html, "link")):
         fail(f"{name}: stylesheet/preconnect/preload <link> not allowed")
+
+    check_images(name, html)
 
     scripts = tags(html, "script")
     for t in scripts:
